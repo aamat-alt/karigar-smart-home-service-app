@@ -1,26 +1,24 @@
 // C-01 Welcome & Role (UC-01)
 import { router } from 'expo-router';
-import { Hammer, House, MapPin, ShieldCheck, Users } from 'lucide-react-native';
+import { ShieldCheck } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, CategoryIcon, KText, Screen } from '@/components/k/ui';
-import { colors, radius, space } from '@/constants/karigar';
+import { colors, font, radius } from '@/constants/karigar';
 import { CATEGORIES } from '@/data/mock';
 import { useAppStore } from '@/store/app-store';
 
 export default function Welcome() {
   const { role, setRole } = useAppStore();
 
-  const roles = [
-    { id: 'customer' as const, title: 'Customer', sub: 'I need a job done', Icon: House },
-    { id: 'worker' as const, title: 'Worker', sub: 'I offer services', Icon: Hammer },
-  ];
-
   return (
     <Screen
-      scroll
       footer={
         <>
+          <View style={s.trust}>
+            <ShieldCheck size={14} color={colors.textMuted} />
+            <KText variant="caption" color={colors.textMuted}>CNIC-verified · OTP door check · SOS</KText>
+          </View>
           <Button label="Continue" onPress={() => router.push('/register')} />
           <KText variant="small" color={colors.textMuted} center>
             Already have an account?{' '}
@@ -30,81 +28,58 @@ export default function Welcome() {
           </KText>
         </>
       }>
-      <View style={s.header}>
-        <View style={s.brand}>
-          <View style={s.logo}>
-            <KText variant="h2" color={colors.surface}>K</KText>
-          </View>
-          <KText variant="h1">Karigar</KText>
+      <View style={s.brand}>
+        <View style={s.logo}>
+          <KText variant="title" color={colors.surface}>K</KText>
+        </View>
+        <KText variant="h2">Karigar</KText>
+      </View>
+
+      <View style={s.hero}>
+        <KText style={s.punch}>
+          Skilled hands.{'\n'}
+          <KText style={[s.punch, { color: colors.primary }]}>Fair prices.</KText>
+        </KText>
+        <KText color={colors.textMuted}>Verified workers near you bid for your job.</KText>
+        <View style={s.icons}>
+          {CATEGORIES.map((c) => (
+            <View key={c.id} style={s.icon}>
+              <CategoryIcon id={c.id} size={20} color={colors.primary} />
+            </View>
+          ))}
         </View>
       </View>
 
-      <View style={s.strip}>
-        {CATEGORIES.map((c) => (
-          <View key={c.id} style={s.stripTile}>
-            <CategoryIcon id={c.id} color={colors.primary} size={26} />
-          </View>
-        ))}
-      </View>
-
-      <View style={{ gap: 10 }}>
-        <KText variant="display">Trusted home services, priced by fair bidding.</KText>
-        <KText color={colors.textMuted}>
-          Post your job, receive bids from CNIC-verified workers nearby, and track them to your door.
-        </KText>
-      </View>
-
-      <View style={{ gap: 14 }}>
-        {[
-          [ShieldCheck, 'CNIC-verified workers only'],
-          [MapPin, 'Live tracking and OTP door check'],
-          [Users, 'SOS and one-tap family sharing'],
-        ].map(([Icon, t]) => {
-          const I = Icon as typeof ShieldCheck;
+      <View style={s.switch} accessibilityRole="radiogroup">
+        {(['customer', 'worker'] as const).map((r) => {
+          const on = role === r;
           return (
-            <View key={t as string} style={s.row}>
-              <I size={22} color={colors.primary} />
-              <KText variant="bodyMedium">{t as string}</KText>
-            </View>
+            <Pressable
+              key={r}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => setRole(r)}
+              style={[s.option, on && s.optionOn]}>
+              <KText variant="bodyMedium" color={on ? colors.text : colors.textMuted}>
+                {r === 'customer' ? 'I need a service' : 'I’m a worker'}
+              </KText>
+            </Pressable>
           );
         })}
-      </View>
-
-      <View style={{ gap: 10 }}>
-        <KText variant="smallMedium" color={colors.textMuted}>Continue as</KText>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {roles.map(({ id, title, sub, Icon }) => {
-            const on = role === id;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                onPress={() => setRole(id)}
-                style={[
-                  s.role,
-                  on
-                    ? { borderColor: colors.primary, borderWidth: 2, backgroundColor: colors.primarySoft }
-                    : { borderColor: colors.border, borderWidth: 1 },
-                ]}>
-                <Icon size={22} color={on ? colors.primary : colors.text} />
-                <KText variant="title">{title}</KText>
-                <KText variant="small" color={colors.textMuted}>{sub}</KText>
-              </Pressable>
-            );
-          })}
-        </View>
       </View>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: space.md },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  strip: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.primarySoft, borderRadius: 16, padding: 20 },
-  stripTile: { width: 52, height: 52, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  role: { flex: 1, borderRadius: radius.md + 2, padding: 14, gap: 6, backgroundColor: colors.surface },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12 },
+  logo: { width: 32, height: 32, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  hero: { flex: 1, justifyContent: 'center', gap: 14 },
+  punch: { fontFamily: font.bold, fontSize: 40, lineHeight: 46, letterSpacing: -0.8, color: colors.text },
+  icons: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  switch: { flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.md + 2, padding: 4 },
+  option: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: radius.md },
+  optionOn: { backgroundColor: colors.surface, shadowColor: '#1B1F23', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  trust: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 });
