@@ -1,56 +1,82 @@
-# Welcome to your Expo app 👋
+# Karigar — Pakistan's Smart Home Services Platform
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Karigar is a mobile marketplace that connects households in Pakistan with **CNIC-verified home service workers**: electricians, plumbers, AC technicians, carpenters and painters.
 
-## Get started
+Instead of fixed prices, customers post a job and nearby workers **compete through real-time bidding**. Bids are ranked by price, rating, distance and trust score, and safety features such as a **4-digit door OTP**, live tracking and an **SOS button** protect customers, especially women and elderly users.
 
-1. Install dependencies
+> Final Year Project (BSCS 2023–2027), Department of Computer Science & IT, The University of Lahore.
+> Supervisor: Mr. Majid Hussain
 
-   ```bash
-   npm install
-   ```
+## Team
 
-2. Start the app
+| Name | SAP ID |
+| --- | --- |
+| Aamat E Mustafa | 70148752 |
+| Hafiza Maha Hamid | 70151456 |
+| Noor ul Qamar | 70148753 |
 
-   ```bash
-   npx expo start
-   ```
+## Current status (FYP Phase I)
 
-In the output, you'll find options to open the app in a
+The customer flow works end to end with mock data:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Screen | What works |
+| --- | --- |
+| Welcome | Choose Customer or Worker |
+| Register / Log in | Name and Pakistani mobile number validation |
+| Verify code | 6-digit code entry with resend timer (demo: any 6 digits) |
+| Home | Service categories, AI assistant banner, active request or booking |
+| Post request | Category, problem description, budget, AI suggested price range |
+| Live bidding | 5-minute bidding window, bids from nearby workers arrive in real time |
+| AI-ranked bids | Bids scored on price, rating, distance and trust; sort by best match, price or distance |
+| Booking confirmed | Accept a bid and get a 4-digit door OTP |
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+**Planned for Phase II:** worker app screens, Firebase phone login, Node.js/Express backend with MongoDB, live GPS tracking, chat, SOS alerts, JazzCash/Easypaisa payments, ratings and reviews, Urdu voice input, scikit-learn ranking and fraud-detection models, and the admin dashboard.
 
-## Get a fresh project
+## Tech stack
 
-When you're ready, run:
+- **React Native with Expo** (TypeScript, Expo Router) — customer and worker app
+- **Node.js + Express**, **MongoDB** — backend (Phase II)
+- **Firebase** — authentication and push notifications (Phase II)
+- **Google Maps SDK** — location and live tracking (Phase II)
+- **JazzCash / Easypaisa** — payments (Phase II)
+- **Python + scikit-learn** — bid ranking, price suggestion, fraud detection (Phase II)
+
+UI designs (Customer app, Worker app, Admin portal) are in Figma.
+
+## Run it locally
+
+You need **Node.js (LTS)** and **Git**. To run on a phone, install **Expo Go** from the App Store or Play Store.
 
 ```bash
-npm run reset-project
+git clone https://github.com/aamat-alt/karigar-smart-home-service-app.git
+cd karigar-smart-home-service-app
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- **Phone:** scan the QR code with Expo Go (Android) or the Camera app (iPhone), or enter the `exp://` address manually in Expo Go.
+- **Browser:** press `w` in the terminal.
 
-### Other setup steps
+## Project structure
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```
+src/
+  app/                 Screens (Expo Router: one file = one screen)
+    index.tsx          Welcome & role
+    register.tsx       Register / log in
+    verify.tsx         SMS code
+    home.tsx           Customer home
+    new-request.tsx    Post a service request
+    bidding.tsx        Live bidding
+    bids.tsx           AI-ranked bids
+    confirmed.tsx      Booking confirmed + door OTP
+  components/k/ui.tsx  Shared UI components (Button, TopBar, Field, Chip…)
+  constants/karigar.ts Colours and text styles from the Figma design
+  data/mock.ts         Mock categories, workers and bids
+  lib/ranking.ts       Bid ranking score
+  store/app-store.tsx  App state (current request and booking)
+```
 
-## Learn more
+## License
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+MIT
