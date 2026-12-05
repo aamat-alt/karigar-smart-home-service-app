@@ -1,14 +1,14 @@
 // C-09 Booking Confirmed & door OTP (FR-29, FR-34, FR-35)
 import { router } from 'expo-router';
 import { Check, IdCard, Lock, MessageCircle, Phone, Share2 } from 'lucide-react-native';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, IconBox, KText, Screen } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
 import { formatRs } from '@/lib/ranking';
 import { useAppStore } from '@/store/app-store';
+import { soon } from '@/lib/dialog';
 
-const soon = (what: string) => Alert.alert(what, 'This part is planned for FYP Phase II.');
 
 export default function Confirmed() {
   const { job } = useAppStore();

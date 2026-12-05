@@ -2,13 +2,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Camera, MapPin, Mic, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, Field, IconBox, KText, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
 import { CATEGORIES, DEFAULT_ADDRESS, getCategory, type CategoryId } from '@/data/mock';
 import { formatRs } from '@/lib/ranking';
 import { useAppStore } from '@/store/app-store';
+import { notify } from '@/lib/dialog';
 
 export default function NewRequest() {
   const params = useLocalSearchParams<{ category?: CategoryId }>();
@@ -69,7 +70,7 @@ export default function NewRequest() {
         />
         <Pressable
           style={s.voice}
-          onPress={() => Alert.alert('Voice input', 'Urdu / English speech-to-text (FR-13 – FR-15) is planned for Phase II.')}>
+          onPress={() => notify('Voice input', 'Urdu / English speech-to-text (FR-13 – FR-15) is planned for Phase II.')}>
           <Mic size={16} color={colors.primary} />
           <KText variant="caption" color={colors.primaryDark}>Speak · اردو / EN</KText>
         </Pressable>
@@ -78,7 +79,7 @@ export default function NewRequest() {
           <KText variant="smallMedium">Photos (optional)</KText>
           <Pressable
             style={s.addPhoto}
-            onPress={() => Alert.alert('Photos', 'Camera and gallery upload (FR-16) is planned for Phase II.')}>
+            onPress={() => notify('Photos', 'Camera and gallery upload (FR-16) is planned for Phase II.')}>
             <Camera size={24} color={colors.primary} />
           </Pressable>
         </View>

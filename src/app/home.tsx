@@ -1,7 +1,7 @@
 // C-04 Home (customer)
 import { router } from 'expo-router';
 import { Bell, ClipboardList, House, MapPin, Mic, Search, Sparkles, Trophy, User } from 'lucide-react-native';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryIcon, IconBox, KText, Pill } from '@/components/k/ui';
@@ -9,11 +9,11 @@ import { colors, radius, space } from '@/constants/karigar';
 import { CATEGORIES, DEFAULT_ADDRESS, getCategory, type CategoryId } from '@/data/mock';
 import { formatRs } from '@/lib/ranking';
 import { useAppStore } from '@/store/app-store';
+import { soon } from '@/lib/dialog';
 
-const soon = (what: string) => Alert.alert(what, 'This part is planned for FYP Phase II.');
 
 export default function Home() {
-  const { request, job } = useAppStore();
+  const { request, job, setRole } = useAppStore();
   const tiles: { id: CategoryId | 'new'; label: string }[] = [
     ...CATEGORIES.map((c) => ({ id: c.id, label: c.label })),
     { id: 'new', label: 'Post a Request' },
@@ -108,6 +108,12 @@ export default function Home() {
           ) : (
             <KText variant="small" color={colors.textMuted}>No active request. Tap a service above to post one.</KText>
           )}
+          <KText variant="caption" color={colors.textMuted}>
+            Demo: see this request from a worker’s side.{' '}
+            <KText variant="caption" color={colors.primary} onPress={() => { setRole('worker'); router.push('/worker'); }}>
+              Switch to worker app
+            </KText>
+          </KText>
         </View>
       </ScrollView>
 

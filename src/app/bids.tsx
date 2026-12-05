@@ -2,13 +2,14 @@
 import { router } from 'expo-router';
 import { IdCard, Lock, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, Chip, KText, Pill, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
-import { BID_SCRIPT, WORKERS } from '@/data/mock';
-import { formatRs, rankBids, type Bid, type RankedBid } from '@/lib/ranking';
+import { getRequestBids } from '@/lib/bids';
+import { formatRs, rankBids, type RankedBid } from '@/lib/ranking';
 import { useAppStore } from '@/store/app-store';
+import { confirm, notify } from '@/lib/dialog';
 
 type Sort = 'best' | 'price' | 'near';
 
@@ -18,14 +19,7 @@ export default function Bids() {
 
   const ranked: RankedBid[] = useMemo(() => {
     if (!request) return [];
-    const elapsed = (Date.now() - request.postedAt) / 1000;
-    const bids: Bid[] = BID_SCRIPT.filter((b) => b.atSec <= elapsed).map((b) => ({
-      id: request.id + '-' + b.workerIndex,
-      worker: WORKERS[b.workerIndex],
-      price: Math.round((request.budget * b.priceFactor) / 50) * 50,
-      etaMin: b.etaMin,
-      receivedAt: request.postedAt + b.atSec * 1000,
-    }));
+    const bids = getRequestBids(request, Date.now());
     const r = rankBids(bids, request.budget);
     if (sort === 'price') return [...r].sort((a, b) => a.price - b.price);
     if (sort === 'near') return [...r].sort((a, b) => a.worker.distanceKm - b.worker.distanceKm);
@@ -43,15 +37,9 @@ export default function Bids() {
   }
 
   const accept = (b: RankedBid) =>
-    Alert.alert(`Accept ${b.worker.name}?`, `${formatRs(b.price)} · arrives in about ${b.etaMin} min`, [
-      { text: 'Not yet', style: 'cancel' },
-      {
-        text: 'Accept bid',
-        onPress: () => {
-          if (acceptBid(b)) router.replace('/confirmed');
-        },
-      },
-    ]);
+    confirm(`Accept ${b.worker.name}?`, `${formatRs(b.price)} · arrives in about ${b.etaMin} min`, 'Accept bid', () => {
+      if (acceptBid(b)) router.replace('/confirmed');
+    }, { cancelLabel: 'Not yet' });
 
   const [top, ...rest] = ranked;
 
@@ -104,7 +92,7 @@ export default function Bids() {
             ))}
           </View>
           <View style={[s.row, { gap: 10 }]}>
-            <Button label="Profile" kind="outline" small style={{ flex: 1 }} onPress={() => Alert.alert(top.worker.name, `Worker ID ${top.worker.id}\n${top.worker.jobs} jobs completed`)} />
+            <Button label="Profile" kind="outline" small style={{ flex: 1 }} onPress={() => notify(top.worker.name, `Worker ID ${top.worker.id}\n${top.worker.jobs} jobs completed`)} />
             <Button label="Accept bid" small style={{ flex: 2 }} onPress={() => accept(top)} />
           </View>
         </View>

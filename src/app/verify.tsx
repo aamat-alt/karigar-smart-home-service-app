@@ -7,11 +7,13 @@ import { Pressable, TextInput, View } from 'react-native';
 import { Button, KText, Note, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius, type } from '@/constants/karigar';
 import { formatTimer } from '@/lib/ranking';
+import { useAppStore } from '@/store/app-store';
 
 const LENGTH = 6;
 
 export default function Verify() {
   const { phone } = useLocalSearchParams<{ phone?: string }>();
+  const { role } = useAppStore();
   const [code, setCode] = useState('');
   const [left, setLeft] = useState(60);
   const [error, setError] = useState<string>();
@@ -28,7 +30,7 @@ export default function Verify() {
     if (code.length !== LENGTH) return setError('Enter all 6 digits');
     if (code === '000000') return setError('Invalid or expired code.');
     setLoading(true);
-    setTimeout(() => router.replace('/home'), 600);
+    setTimeout(() => router.replace(role === 'worker' ? '/worker' : '/home'), 600);
   };
 
   return (

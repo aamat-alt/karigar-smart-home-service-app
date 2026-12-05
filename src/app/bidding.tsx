@@ -2,13 +2,15 @@
 import { router } from 'expo-router';
 import { Clock, ShieldCheck, Star } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Button, KText, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
-import { BID_SCRIPT, BIDDING_WINDOW_SEC, getCategory, WORKERS } from '@/data/mock';
+import { BIDDING_WINDOW_SEC, getCategory } from '@/data/mock';
+import { getRequestBids } from '@/lib/bids';
 import { formatRs, formatTimer, type Bid } from '@/lib/ranking';
 import { useAppStore } from '@/store/app-store';
+import { confirm } from '@/lib/dialog';
 
 export default function Bidding() {
   const { request, cancelRequest } = useAppStore();
@@ -23,18 +25,7 @@ export default function Bidding() {
   const left = BIDDING_WINDOW_SEC - elapsed;
   const closed = left <= 0;
 
-  const bids: Bid[] = useMemo(() => {
-    if (!request) return [];
-    return BID_SCRIPT.filter((b) => b.atSec <= elapsed)
-      .map((b) => ({
-        id: request.id + '-' + b.workerIndex,
-        worker: WORKERS[b.workerIndex],
-        price: Math.round((request.budget * b.priceFactor) / 50) * 50,
-        etaMin: b.etaMin,
-        receivedAt: request.postedAt + b.atSec * 1000,
-      }))
-      .reverse(); // newest first
-  }, [request, elapsed]);
+  const bids: Bid[] = useMemo(() => (request ? getRequestBids(request, now) : []), [request, now]);
 
   if (!request) {
     return (
@@ -47,10 +38,7 @@ export default function Bidding() {
   }
 
   const cancel = () =>
-    Alert.alert('Cancel request?', 'Workers who bid will be notified.', [
-      { text: 'Keep it', style: 'cancel' },
-      { text: 'Cancel request', style: 'destructive', onPress: () => { cancelRequest(); router.replace('/home'); } },
-    ]);
+    confirm('Cancel request?', 'Workers who bid will be notified.', 'Cancel request', () => { cancelRequest(); router.replace('/home'); }, { cancelLabel: 'Keep it', destructive: true });
 
   return (
     <Screen
