@@ -2,7 +2,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Camera, MapPin, Mic, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, Field, IconBox, KText, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
@@ -40,7 +40,6 @@ export default function NewRequest() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
         scroll
         footer={
@@ -115,7 +114,6 @@ export default function NewRequest() {
           </View>
         </View>
       </Screen>
-    </KeyboardAvoidingView>
   );
 }
 

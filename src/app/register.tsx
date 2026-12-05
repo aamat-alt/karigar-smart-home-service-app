@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 
 import { Button, Field, KText, Note, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius } from '@/constants/karigar';
@@ -29,7 +29,6 @@ export default function Register() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
         scroll
         footer={
@@ -71,11 +70,13 @@ export default function Register() {
           keyboardType="phone-pad"
           maxLength={12}
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(t) => {
+            setPhone(t);
+            if (t.replace(/\D/g, '').length >= 10) Keyboard.dismiss();
+          }}
           error={touched ? phoneError : undefined}
         />
         <Note icon={Lock} text="Your number is shared only with the worker you hire, and only during an active job." />
       </Screen>
-    </KeyboardAvoidingView>
   );
 }

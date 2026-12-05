@@ -15,11 +15,15 @@ import {
 import React from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  TouchableWithoutFeedback,
   View,
   type StyleProp,
   type TextInputProps,
@@ -44,6 +48,8 @@ export function KText({ variant = 'body', color = colors.text, center, style, ..
 }
 
 /* ---------- Screen ---------- */
+// Keeps the footer buttons above the keyboard (iPhone number pads have no "Done" key),
+// and closes the keyboard when the user taps outside a field or scrolls.
 export function Screen({
   children,
   scroll,
@@ -58,18 +64,24 @@ export function Screen({
   padded?: boolean;
 }) {
   const pad = padded ? { paddingHorizontal: space.xl } : null;
+  const body = scroll ? (
+    <ScrollView
+      contentContainerStyle={[{ paddingBottom: space.xl, gap: space.lg }, pad]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag">
+      {children}
+    </ScrollView>
+  ) : (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+      <View style={[{ flex: 1, gap: space.lg }, pad]}>{children}</View>
+    </TouchableWithoutFeedback>
+  );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={['top', 'bottom']}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={[{ paddingBottom: space.xl, gap: space.lg }, pad]}
-          keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[{ flex: 1, gap: space.lg }, pad]}>{children}</View>
-      )}
-      {footer ? <View style={[styles.footer, pad]}>{footer}</View> : null}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={{ flex: 1 }}>{body}</View>
+        {footer ? <View style={[styles.footer, pad]}>{footer}</View> : null}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

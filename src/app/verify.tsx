@@ -2,7 +2,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Clock, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, TextInput, View } from 'react-native';
 
 import { Button, KText, Note, Screen, TopBar } from '@/components/k/ui';
 import { colors, radius, type } from '@/constants/karigar';
@@ -26,9 +26,10 @@ export default function Verify() {
     return () => clearTimeout(t);
   }, [left]);
 
-  const verify = () => {
-    if (code.length !== LENGTH) return setError('Enter all 6 digits');
-    if (code === '000000') return setError('Invalid or expired code.');
+  const verify = (value = code) => {
+    if (value.length !== LENGTH) return setError('Enter all 6 digits');
+    Keyboard.dismiss();
+    if (value === '000000') return setError('Invalid or expired code.');
     setLoading(true);
     setTimeout(() => router.replace(role === 'worker' ? '/worker' : '/home'), 600);
   };
@@ -38,7 +39,7 @@ export default function Verify() {
       footer={
         <>
           <Note icon={ShieldCheck} tone="muted" text="Never share this code with anyone, including a Karigar worker." />
-          <Button label="Verify & continue" onPress={verify} loading={loading} disabled={code.length !== LENGTH} />
+          <Button label="Verify & continue" onPress={() => verify()} loading={loading} disabled={code.length !== LENGTH} />
         </>
       }>
       <TopBar />
@@ -77,7 +78,9 @@ export default function Verify() {
         value={code}
         onChangeText={(t) => {
           setError(undefined);
-          setCode(t.replace(/\D/g, '').slice(0, LENGTH));
+          const v = t.replace(/\D/g, '').slice(0, LENGTH);
+          setCode(v);
+          if (v.length === LENGTH) verify(v); // no need to reach the button
         }}
         keyboardType="number-pad"
         autoFocus
